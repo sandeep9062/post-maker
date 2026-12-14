@@ -1,0 +1,71 @@
+# syntax=docker/dockerfile:1
+# Dockerfile.vercel — Production build for Vercel (Docker deployment)
+#
+# This Dockerfile explicitly runs `prisma generate` during the build step.
+# This is required because Vercel blocks npm install scripts (allowScripts),
+# which prevents @prisma/engines postinstall from generating the Prisma client.
+# Without this, the build fails with:
+#   TS2305: Module '@prisma/client' has no exported member 'PrismaClient'
+#
+# Build:
+#   docker build -f Dockerfile.vercel -t post-maker .
+#
+# Run:
+#   docker run -p 3000:3000 --env DATABASE_URL="..." post-maker
+
+FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat openssl
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# ------------------------------------------------------------
+# Stage 1: Install dependencies
+# ------------------------------------------------------------
+FROM base AS deps
+COPY package.json package-lock.json* ./
+RUN npm install --no-audit --no-fund
+
+# ------------------------------------------------------------
+# Stage 2: Generate Prisma client (critical for Vercel)
+# ------------------------------------------------------------
+FROM deps AS prisma
+COPY prisma ./prisma
+RUN npx prisma generate
+
+# ------------------------------------------------------------
+# Stage 3: Build Next.js application
+# ------------------------------------------------------------
+FROM prisma AS builder
+COPY . .
+RUN npm run build
+
+# ------------------------------------------------------------
+# Stage 4: Production runner (standalone output)
+# ------------------------------------------------------------
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+# Non-root user
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Public assets
+COPY --from=builder /app/public ./public
+
+# Standalone output from Next.js build
+RUN mkdir .next
+RUN chown nextjs:nodejs .next
+
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]

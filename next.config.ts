@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   // Allow sharp and @resvg/resvg-js native modules
   serverExternalPackages: [
     "sharp",
