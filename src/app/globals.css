@@ -1,0 +1,224 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Postmark brand tokens */
+  --color-ink: var(--ink-indigo);
+  --color-midnight: var(--midnight-80);
+  --color-marigold: var(--marigold);
+  --color-ember: var(--ember-coral);
+  --color-paper: var(--paper-cream);
+  --color-sage: var(--sage-mist);
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Postmark palette */
+  --ink-indigo: #1B1B3A;
+  --midnight-80: #2A2A4E;
+  --marigold: #F5A623;
+  --ember-coral: #FF6B4A;
+  --paper-cream: #FBF7EF;
+  --sage-mist: #7FA88C;
+
+  /* shadcn-compatible mapping — ink as base */
+  --background: #FBF7EF;
+  --foreground: #1B1B3A;
+  --card: #FBF7EF;
+  --card-foreground: #1B1B3A;
+  --popover: #FBF7EF;
+  --popover-foreground: #1B1B3A;
+  --primary: #1B1B3A;
+  --primary-foreground: #FBF7EF;
+  --secondary: #F5A623;
+  --secondary-foreground: #1B1B3A;
+  --muted: #EFE9DC;
+  --muted-foreground: #5A5A78;
+  --accent: #F5A623;
+  --accent-foreground: #1B1B3A;
+  --destructive: #FF6B4A;
+  --destructive-foreground: #FBF7EF;
+  --border: #E5DECB;
+  --input: #E5DECB;
+  --ring: #F5A623;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ==== Ticket stub motif ==== */
+@utility ticket {
+  position: relative;
+  background: var(--paper-cream);
+  color: var(--ink-indigo);
+  border-radius: 6px;
+  box-shadow:
+    0 1px 0 rgba(27, 27, 58, 0.06),
+    0 12px 30px -12px rgba(27, 27, 58, 0.35);
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 220ms ease;
+}
+
+@utility ticket-hover {
+  &:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
+    box-shadow:
+      0 1px 0 rgba(27, 27, 58, 0.06),
+      0 24px 40px -12px rgba(27, 27, 58, 0.45);
+  }
+  &:hover .stamp {
+    transform: rotate(-14deg) scale(1.04);
+  }
+}
+
+/* perforated edge — dashed circle punch */
+@utility perforated-left {
+  -webkit-mask:
+    radial-gradient(circle 8px at 0 12px, transparent 98%, #000 100%) 0 0/100% 24px;
+  mask:
+    radial-gradient(circle 8px at 0 12px, transparent 98%, #000 100%) 0 0/100% 24px;
+}
+@utility perforated-top {
+  -webkit-mask:
+    radial-gradient(circle 8px at 12px 0, transparent 98%, #000 100%) 0 0/24px 100%;
+  mask:
+    radial-gradient(circle 8px at 12px 0, transparent 98%, #000 100%) 0 0/24px 100%;
+}
+
+/* stamp badge */
+@utility stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  color: var(--marigold);
+  border: 1.5px solid var(--marigold);
+  border-radius: 4px;
+  background: rgba(245, 166, 35, 0.08);
+  transform: rotate(-8deg);
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@utility stamp-ember {
+  color: var(--ember-coral);
+  border-color: var(--ember-coral);
+  background: rgba(255, 107, 74, 0.08);
+}
+@utility stamp-sage {
+  color: var(--sage-mist);
+  border-color: var(--sage-mist);
+  background: rgba(127, 168, 140, 0.1);
+}
+@utility stamp-ink {
+  color: var(--ink-indigo);
+  border-color: var(--ink-indigo);
+  background: rgba(27, 27, 58, 0.06);
+}
+
+/* dashed perforation line for internal tears */
+@utility tear {
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1.5px);
+  background-size: 8px 2px;
+  background-repeat: repeat-x;
+  background-position: center;
+  height: 2px;
+  color: rgba(27, 27, 58, 0.25);
+}
+
+/* night-sky dot field */
+@utility starfield {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(245, 166, 35, 0.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 60%, rgba(251, 247, 239, 0.25) 50%, transparent 51%),
+    radial-gradient(1px 1px at 40% 80%, rgba(251, 247, 239, 0.18) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 25%, rgba(245, 166, 35, 0.25) 50%, transparent 51%),
+    radial-gradient(1px 1px at 12% 70%, rgba(251, 247, 239, 0.2) 50%, transparent 51%),
+    radial-gradient(rgba(251, 247, 239, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* animations */
+@keyframes mail-slide {
+  from { opacity: 0; transform: translateX(60px) rotate(var(--rot, 0deg)); }
+  to   { opacity: 1; transform: translateX(0) rotate(var(--rot, 0deg)); }
+}
+@keyframes stamp-down {
+  0%   { transform: scale(1.06) rotate(-2deg); opacity: 0; }
+  60%  { transform: scale(0.98) rotate(0.6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes drift {
+  0%,100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50%     { transform: translateY(-6px) rotate(var(--rot, 0deg)); }
+}
+
+@utility animate-mail-slide {
+  animation: mail-slide 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility animate-stamp-down {
+  animation: stamp-down 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility animate-drift {
+  animation: drift 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mail-slide,
+  .animate-stamp-down,
+  .animate-drift {
+    animation: none !important;
+  }
+  .ticket-hover:hover {
+    transform: none !important;
+  }
+}
