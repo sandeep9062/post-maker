@@ -14,7 +14,7 @@ import { sendWhatsAppMessage } from "@/lib/whatsapp";
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { user, response } = await requireUser(request);
-    if (!user || response) return response;
+    if (!user) return response;
 
     const { id } = await params;
 

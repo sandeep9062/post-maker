@@ -16,7 +16,7 @@ import { PostStatus } from "@prisma/client";
 export async function GET(request: NextRequest) {
   try {
     const { user, response } = await requireUser(request);
-    if (!user || response) return response;
+    if (!user) return response;
 
     const { searchParams } = new URL(request.url);
     const statusParam = searchParams.get("status") as string | null;

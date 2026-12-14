@@ -45,10 +45,21 @@ export async function getSessionUser(request: Request) {
 }
 
 /**
+ * Type of the user record returned by getSessionUser (prisma findFirst selection).
+ */
+type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
+
+/**
  * Require an authenticated user for an API route.
  * Returns a 401 response if not authenticated.
+ *
+ * The return type is a discriminated union so callers can narrow the response:
+ * `if (!user) return response;` is typed as returning a NextResponse (never null).
  */
-export async function requireUser(request: Request) {
+export async function requireUser(request: Request): Promise<
+  | { user: SessionUser; response: null }
+  | { user: null; response: NextResponse }
+> {
   const user = await getSessionUser(request);
   if (!user) {
     return {

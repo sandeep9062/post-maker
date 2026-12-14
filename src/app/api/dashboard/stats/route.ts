@@ -10,7 +10,7 @@ import { requireUser } from "@/lib/auth";
 export async function GET(request: NextRequest) {
   try {
     const { user, response } = await requireUser(request);
-    if (!user || response) return response;
+    if (!user) return response;
 
     const [totalPosts, delivered, rendered, pending, upcomingEvents, brand, settings] =
       await Promise.all([

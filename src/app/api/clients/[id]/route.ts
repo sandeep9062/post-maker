@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth";
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { user, response } = await requireUser(request);
-    if (!user || response) return response;
+    if (!user) return response;
 
     const { id } = await params;
 
