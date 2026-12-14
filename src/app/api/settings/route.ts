@@ -10,7 +10,9 @@ import { requireUser } from "@/lib/auth";
 export async function GET(request: NextRequest) {
   try {
     const auth = await requireUser(request);
-    if (!auth.user) return auth.response;
+    if (!auth.user) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
     const { user } = auth;
 
     const settings = await prisma.deliverySettings.upsert({
@@ -34,7 +36,9 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const auth = await requireUser(request);
-    if (!auth.user) return auth.response;
+    if (!auth.user) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
     const { user } = auth;
 
     const body = await request.json();

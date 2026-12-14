@@ -14,7 +14,9 @@ import { sendWhatsAppMessage } from "@/lib/whatsapp";
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireUser(request);
-    if (!auth.user) return auth.response;
+    if (!auth.user) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
     const { user } = auth;
 
     const { id } = await params;
