@@ -53,8 +53,13 @@ type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
  * Require an authenticated user for an API route.
  * Returns a 401 response if not authenticated.
  *
- * The return type is a discriminated union so callers can narrow the response:
- * `if (!user) return response;` is typed as returning a NextResponse (never null).
+ * The return type is a discriminated union. Do not destructure before narrowing,
+ * or TypeScript loses the correlation between `user` and `response` and the
+ * response type becomes `NextResponse | null`. Narrow on the object instead:
+ *
+ *   const auth = await requireUser(request);
+ *   if (!auth.user) return auth.response;
+ *   const { user } = auth;
  */
 export async function requireUser(request: Request): Promise<
   | { user: SessionUser; response: null }

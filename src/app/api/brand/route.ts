@@ -9,8 +9,9 @@ import { requireUser } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
   try {
-    const { user, response } = await requireUser(request);
-    if (!user) return response;
+    const auth = await requireUser(request);
+    if (!auth.user) return auth.response;
+    const { user } = auth;
 
     const brand = await prisma.brand.findFirst({
       where: { userId: user.id },
@@ -37,8 +38,9 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { user, response } = await requireUser(request);
-    if (!user) return response;
+    const auth = await requireUser(request);
+    if (!auth.user) return auth.response;
+    const { user } = auth;
 
     const body = await request.json();
     const { businessName, industry, logoUrl, primaryColor, website, phone } = body;

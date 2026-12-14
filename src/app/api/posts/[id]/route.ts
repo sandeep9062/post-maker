@@ -11,8 +11,9 @@ import { requireUser } from "@/lib/auth";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { user, response } = await requireUser(request);
-    if (!user) return response;
+    const auth = await requireUser(request);
+    if (!auth.user) return auth.response;
+    const { user } = auth;
 
     const { id } = await params;
 
